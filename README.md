@@ -1,24 +1,24 @@
 # homebridge-smartthings-v3
 
-Homebridge Dynamic Platform Plugin fuer Samsung SmartThings auf Basis eines Personal Access Tokens (PAT).
+Homebridge dynamic platform plugin for Samsung SmartThings using a Personal Access Token (PAT).
 
 ## Features
 
-- Laedt SmartThings Geraete ueber `GET /v1/devices`
-- Aktualisiert Status ueber `GET /v1/devices/{id}/status`
-- Schaltet Geraete ueber `POST /v1/devices/{id}/commands`
-- Unterstuetzte Typen:
-  - Switch / Outlet / Lightbulb (inkl. Brightness bei `switchLevel`)
+- Loads SmartThings devices via `GET /v1/devices`
+- Updates status via `GET /v1/devices/{id}/status`
+- Controls devices via `POST /v1/devices/{id}/commands`
+- Supported device types:
+  - Switch / Outlet / Lightbulb (including brightness via `switchLevel`)
   - Lock
   - Contact, Motion, Temperature, Humidity, Water Sensor
 
-## Voraussetzungen
+## Requirements
 
 - Homebridge `>= 1.8.0`
 - Node.js `>= 18`
-- SmartThings PAT mit Scope `Devices` Read/Write
+- SmartThings PAT with `Devices` Read/Write scope
 
-## Beispiel-Konfiguration
+## Example Configuration
 
 ```json
 {
@@ -26,7 +26,7 @@ Homebridge Dynamic Platform Plugin fuer Samsung SmartThings auf Basis eines Pers
     {
       "platform": "SmartThingsPATPlatform",
       "name": "SmartThings",
-      "token": "dein_samsung_pat",
+      "token": "your_samsung_pat",
       "refreshInterval": 60,
       "debug": false
     }
@@ -34,13 +34,13 @@ Homebridge Dynamic Platform Plugin fuer Samsung SmartThings auf Basis eines Pers
 }
 ```
 
-Du kannst den Token statt im JSON auch als Umgebungsvariable setzen:
+Instead of setting the token in JSON, you can also use an environment variable:
 
 ```bash
-SMARTTHINGS_TOKEN=dein_samsung_pat
+SMARTTHINGS_TOKEN=your_samsung_pat
 ```
 
-## Notizen
+## Notes
 
-- Wenn `includeDeviceIds` gesetzt ist, werden nur diese Geraete in Homebridge angelegt.
-- Ohne Filter werden alle ueber den PAT sichtbaren Geraete geladen.
+- If `includeDeviceIds` is set, only those devices are created in Homebridge.
+- Without filtering, all devices visible to the PAT are loaded.
