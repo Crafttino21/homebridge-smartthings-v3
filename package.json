@@ -1,0 +1,31 @@
+{
+  "name": "homebridge-smartthings-v3",
+  "version": "1.0.0",
+  "description": "Homebridge plugin for Samsung SmartThings using a Personal Access Token (PAT).",
+  "main": "index.js",
+  "author": "WeepingAngel",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Crafttino21/homebridge-smartthings-v3.git"
+  },
+  "funding": "https://github.com/Crafttino21",
+  "license": "MIT",
+  "keywords": [
+    "homebridge-plugin",
+    "homebridge",
+    "smartthings",
+    "samsung",
+    "iot",
+    "smartthings-v3",
+    "smartthings-v2"
+  ],
+  "engines": {
+    "node": ">=18.0.0",
+    "homebridge": ">=1.8.0"
+  },
+  "homepage": "https://github.com/Crafttino21/homebridge-smartthings-v3",
+  "bugs": {
+    "url": "https://github.com/Crafttino21/homebridge-smartthings-v3/issues"
+  },
+  "configSchema": "./config.schema.json"
+}

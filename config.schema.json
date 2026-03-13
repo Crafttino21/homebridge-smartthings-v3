@@ -1,0 +1,41 @@
+{
+  "pluginAlias": "SmartThingsPATPlatform",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "Samsung SmartThings (PAT) Platform",
+  "footerDisplay": "A PAT with Devices Read/Write scope is required. GitHub: https://github.com/Crafttino21/homebridge-smartthings-v3. Get your Samsung Token here: https://account.smartthings.com/tokens -> Devices and check Read/Write!!",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "default": "SmartThings"
+      },
+      "token": {
+        "title": "Personal Access Token",
+        "type": "string",
+        "description": "Alternatively, set SMARTTHINGS_TOKEN as an environment variable."
+      },
+      "refreshInterval": {
+        "title": "Status Polling (seconds)",
+        "type": "integer",
+        "default": 60,
+        "minimum": 15,
+        "maximum": 3600
+      },
+      "includeDeviceIds": {
+        "title": "Load only these Device IDs (optional)",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "debug": {
+        "title": "Debug Logging",
+        "type": "boolean",
+        "default": false
+      }
+    }
+  }
+}
