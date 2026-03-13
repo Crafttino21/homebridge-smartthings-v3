@@ -1,7 +1,7 @@
 {
   "name": "homebridge-smartthings-v3",
-  "version": "1.0.0",
-  "description": "Homebridge plugin for Samsung SmartThings using a Personal Access Token (PAT).",
+  "version": "1.0.1",
+  "description": "Homebridge plugin for Samsung SmartThings using a Personal Access Token (PAT). Working in 2026! An alternative to the outdated smartthings-v2 plugin by tonesto7. Easy to set up without many detours.",
   "main": "index.js",
   "author": "WeepingAngel",
   "repository": {

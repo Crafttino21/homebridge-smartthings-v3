@@ -17,6 +17,12 @@
         "type": "string",
         "description": "Alternatively, set SMARTTHINGS_TOKEN as an environment variable."
       },
+      "welcomeBanner": {
+        "title": "Show Welcome Banner",
+        "type": "boolean",
+        "default": true,
+        "description": "Shows the startup ASCII banner after the plugin has fully loaded."
+      },
       "refreshInterval": {
         "title": "Status Polling (seconds)",
         "type": "integer",

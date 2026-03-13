@@ -1,10 +1,20 @@
-"use strict";
+﻿"use strict";
 
 const https = require("https");
+const { version: PLUGIN_VERSION } = require("./package.json");
 
 const PLUGIN_NAME = "homebridge-smartthings-v3";
 const PLATFORM_NAME = "SmartThingsPATPlatform";
 const API_HOST = "api.smartthings.com";
+const DEVELOPER_NAME = "WeepingAngel/Crafttino21";
+const STARTUP_ASCII_BANNER = [
+  "███████╗███╗   ███╗ █████╗ ██████╗ ████████╗████████╗██╗  ██╗██╗███╗   ██╗ ██████╗ ███████╗",
+  "██╔════╝████╗ ████║██╔══██╗██╔══██╗╚══██╔══╝╚══██╔══╝██║  ██║██║████╗  ██║██╔════╝ ██╔════╝",
+  "███████╗██╔████╔██║███████║██████╔╝   ██║      ██║   ███████║██║██╔██╗ ██║██║  ███╗███████╗",
+  "╚════██║██║╚██╔╝██║██╔══██║██╔══██╗   ██║      ██║   ██╔══██║██║██║╚██╗██║██║   ██║╚════██║",
+  "███████║██║ ╚═╝ ██║██║  ██║██║  ██║   ██║      ██║   ██║  ██║██║██║ ╚████║╚██████╔╝███████║",
+  "╚══════╝╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝      ╚═╝   ╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝ ╚══════╝"
+].join("\n");
 
 module.exports = (api) => {
   api.registerPlatform(PLUGIN_NAME, PLATFORM_NAME, SmartThingsPlatform);
@@ -25,6 +35,7 @@ class SmartThingsPlatform {
     this.refreshInterval = Number(this.config.refreshInterval || 60);
     this.refreshInterval = Number.isFinite(this.refreshInterval) && this.refreshInterval > 0 ? this.refreshInterval : 60;
     this.debug = !!this.config.debug;
+    this.welcomeBanner = this.config.welcomeBanner !== false;
     this.includeDeviceIds = new Set(
       Array.isArray(this.config.includeDeviceIds)
         ? this.config.includeDeviceIds.map((id) => String(id).trim()).filter(Boolean)
@@ -32,12 +43,15 @@ class SmartThingsPlatform {
     );
 
     if (!this.token) {
-      this.log.error("Kein SmartThings PAT gefunden. Setze 'token' in der Plattform-Konfiguration oder SMARTTHINGS_TOKEN als Env.");
+      this.log.error("No SmartThings PAT found. Set 'token' in the platform config or use SMARTTHINGS_TOKEN as an environment variable.");
     }
 
     this.api.on("didFinishLaunching", async () => {
       await this.discoverDevices();
       this.startPolling();
+      if (this.welcomeBanner) {
+        this.logStartupBanner();
+      }
     });
   }
 
@@ -58,7 +72,7 @@ class SmartThingsPlatform {
       const response = await this.requestJson("GET", "/v1/devices");
       devices = Array.isArray(response.items) ? response.items : [];
     } catch (error) {
-      this.log.error(`SmartThings Device-Liste konnte nicht geladen werden: ${error.message}`);
+      this.log.error(`Failed to load SmartThings device list: ${error.message}`);
       return;
     }
 
@@ -86,7 +100,7 @@ class SmartThingsPlatform {
         accessory.context.capabilities = extractCapabilities(device);
         this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
         this.cachedAccessories.set(deviceId, accessory);
-        this.log.info(`Accessory hinzugefügt: ${name} (${deviceId})`);
+        this.log.info(`Added accessory: ${name} (${deviceId})`);
       } else {
         accessory.context.deviceName = device.label || device.name || accessory.displayName;
         accessory.context.capabilities = extractCapabilities(device);
@@ -106,7 +120,7 @@ class SmartThingsPlatform {
     }
     if (stale.length > 0) {
       this.api.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, stale);
-      this.log.info(`${stale.length} nicht mehr gefundene Accessory(s) entfernt.`);
+      this.log.info(`Removed ${stale.length} accessory/accessories no longer found.`);
     }
 
     await this.refreshAllStatuses();
@@ -119,7 +133,7 @@ class SmartThingsPlatform {
     const everyMs = Math.max(15, this.refreshInterval) * 1000;
     this.refreshTimer = setInterval(() => {
       this.refreshAllStatuses().catch((error) => {
-        this.log.warn(`Status-Polling fehlgeschlagen: ${error.message}`);
+        this.log.warn(`Status polling failed: ${error.message}`);
       });
     }, everyMs);
   }
@@ -130,7 +144,7 @@ class SmartThingsPlatform {
         const status = await this.getDeviceStatus(handler.deviceId);
         handler.applyStatus(status);
       } catch (error) {
-        this.log.warn(`Status für ${handler.deviceId} konnte nicht geladen werden: ${error.message}`);
+        this.log.warn(`Could not load status for ${handler.deviceId}: ${error.message}`);
       }
     }
   }
@@ -184,7 +198,7 @@ class SmartThingsPlatform {
           const statusCode = res.statusCode || 0;
 
           if (statusCode < 200 || statusCode > 299) {
-            return reject(new Error(`HTTP ${statusCode}: ${raw || "Unbekannter Fehler"}`));
+            return reject(new Error(`HTTP ${statusCode}: ${raw || "Unknown error"}`));
           }
 
           if (!raw) {
@@ -194,7 +208,7 @@ class SmartThingsPlatform {
           try {
             resolve(JSON.parse(raw));
           } catch (error) {
-            reject(new Error(`Ungültige JSON-Antwort: ${error.message}`));
+            reject(new Error(`Invalid JSON response: ${error.message}`));
           }
         });
       });
@@ -205,6 +219,19 @@ class SmartThingsPlatform {
       }
       req.end();
     });
+  }
+
+  logStartupBanner() {
+    const banner = [
+      STARTUP_ASCII_BANNER,
+      `Developer: ${DEVELOPER_NAME}`,
+      `Plugin Version: ${PLUGIN_VERSION}`,
+      `Loaded Devices: ${this.deviceHandlers.size}`
+    ].join("\n");
+
+    for (const line of banner.split("\n")) {
+      this.log.info(line);
+    }
   }
 }
 

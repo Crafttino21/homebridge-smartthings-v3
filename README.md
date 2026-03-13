@@ -27,6 +27,7 @@ Homebridge dynamic platform plugin for Samsung SmartThings using a Personal Acce
       "platform": "SmartThingsPATPlatform",
       "name": "SmartThings",
       "token": "your_samsung_pat",
+      "welcomeBanner": true,
       "refreshInterval": 60,
       "debug": false
     }
@@ -44,3 +45,5 @@ SMARTTHINGS_TOKEN=your_samsung_pat
 
 - If `includeDeviceIds` is set, only those devices are created in Homebridge.
 - Without filtering, all devices visible to the PAT are loaded.
+- If `welcomeBanner` is `true` (default), the plugin prints an ASCII banner plus developer name, plugin version, and loaded device count after startup.
+- You can replace the ASCII art directly in `STARTUP_ASCII_BANNER` in `index.js`.
